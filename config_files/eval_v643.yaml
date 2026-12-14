@@ -1,0 +1,20 @@
+settings:
+  data_dir: data/MC_normed
+  sample:
+  - inclusive_00342451
+  nfiles:
+  - 1
+  model_arch: DFEI
+  model: 643
+  ngpu: 1
+  ncpu: 4
+  graph_mode: None
+  node_sel: 'true'
+  pv_model: None
+  calibration: false
+evaluate:
+  sample:
+  - inclusive_00342451
+  nfiles:
+  - 1
+  over_write: repro_v643_eval

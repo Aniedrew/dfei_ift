@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+logs/
+LHCb_logs/DFEI/version_*/events.out.tfevents.*
+LHCb_logs/DFEI/version_*/*.csv
+LHCb_logs/DFEI/version_*/plots*/
+LHCb_logs/DFEI/version_*/lightning_logs/
+
+# keep the shipped training curve (needed by evaluate.py at the end)
+!LHCb_logs/DFEI/version_*/metrics.csv

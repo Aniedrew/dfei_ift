@@ -1,0 +1,37 @@
+# Use PyG's custom wheel index for torch-scatter, etc.
+# NOTE: change cu126 to match your local CUDA version, otherwise the optional
+# PyG extensions below will try to build from source.
+--find-links https://data.pyg.org/whl/torch-2.6.0+cu126.html
+
+lightning[extra]
+
+# Core PyTorch stack -- pinned to the combination this snapshot was verified with
+# (CUDA 12.6). If your CUDA differs, change --find-links above and reinstall these.
+torch==2.6.0
+torchvision==0.21.0
+torchaudio==2.6.0
+
+# PyTorch Geometric
+torch_geometric==2.8.0
+
+# Optional PyG dependencies
+pyg_lib
+torch_scatter
+torch_sparse
+torch_cluster
+torch_spline_conv
+
+# Other packages
+dm-tree
+scikit-learn
+matplotlib
+mplhep
+particle
+nvitop
+
+# Used by data loading / evaluation but missing from the original list
+zstandard      # .pt.zst chunk decompression (wmpgnn/util/helper.py)
+pandas         # metric CSV handling / plots
+PyYAML         # config files
+tqdm           # chunk loading progress bars
+scipy          # statistics used in performance plots
