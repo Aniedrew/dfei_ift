@@ -99,6 +99,30 @@ python wmpgnn/analysis/evaluate.py --config config_files/eval_v643.yaml
 
 两条命令都必须在仓库根目录执行（`LHCb_logs/`、`data/`、`assets/` 都是相对路径）。
 
+### 5.1 只要前向输出（最小示例）
+
+如果不想跑完整评估，只想拿几条边的分数看看，正确入口是 Lightning 模块的 `shared_step(..., mode="test")`，**不要**直接调 `module.model(batch)`：
+
+- 推理前处理（PID 拼接、dz 归一化、7/12 维派生特征）全部在 `shared_step` 里做（`wmpgnn/lightning_module/dfei_lightning_module.py` 的 `shared_step`）；
+- 直接调 `model.forward` 时这些步骤会被**静默跳过**，不报错但结果偏（实测：LCA 准确率 0.862 vs 正确的 0.884，edge AUC 0.971 vs 0.985）。
+
+最小流程：
+
+1. `adjust_config_evaluation(yaml.safe_load("config_files/eval_v643.yaml"))` 拿到合并后的超参；
+2. `load_tst_loader(configs)` 得到测试 loader（`nfiles` 控制文件数，1 个文件 = 1000 事件）；
+3. `load_module(configs, pos_weights)` 加载模型（自动挑 `best-epoch*.ckpt`）；
+4. 对一个 batch 调 `module.shared_step(batch, batch_idx=0, mode="test")`，模型的原始输出在 `module.model` 里：
+   - 每边的 4 类 LCA 概率、每边的剪枝分：`module.model._blocks[-1].edge_weights`；
+   - 每节点的剪枝分：`module.model._blocks[-1].node_weights`。
+
+参考量级（1 个测试文件的前 2 个 batch，CPU，32 事件/批）：约 1,766 个节点、1.16×10^5 条 tt 边；LCA 四类概率均值约 `[0.74, 0.14, 0.10, 0.02]`；edge AUC ≈ 0.985。
+
+三个容易踩的点：
+
+- 代码里**没有"只跑 N 个事件"的开关**：一个 chunk 会整块读 1000 事件，想少跑就自己限制 batch 数；
+- 测试的 batch size 在加载器里是硬编码 32（`chunk_loader.py`）；
+- `graph_mode` / `pv_model` 要写成字符串 `None`（YAML 里直接写 `None`，不要写成 `null`），否则会走错分支并报错。
+
 ## 6. 这个版本到底改了什么
 
 配置里这些开关都在 `inference` 段：
